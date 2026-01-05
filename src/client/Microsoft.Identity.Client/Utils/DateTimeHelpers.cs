@@ -51,7 +51,7 @@ namespace Microsoft.Identity.Client.Utils
             // To convert to unix timestamp (Jan 1, 1970), you have to subtract 11644473600 seconds.
 
             if (!ulong.TryParse(windowsTimestampInFuture, out ulong winTimestamp) ||
-                winTimestamp <= 11644473600 ||
+                winTimestamp < 11644473600 ||
                 winTimestamp == ulong.MaxValue)
             {
                 logger.Warning("Invalid Universal time " + windowsTimestampInFuture);
@@ -71,7 +71,7 @@ namespace Microsoft.Identity.Client.Utils
             }
 
             long expiresOnUnixTimestamp = long.Parse(unixTimestampInFuture, CultureInfo.InvariantCulture);
-            return expiresOnUnixTimestamp - CurrDateTimeInUnixTimestamp();
+            return CurrDateTimeInUnixTimestamp() - expiresOnUnixTimestamp;
         }
 
         public static long GetDurationFromManagedIdentityTimestamp(string dateTimeStamp)

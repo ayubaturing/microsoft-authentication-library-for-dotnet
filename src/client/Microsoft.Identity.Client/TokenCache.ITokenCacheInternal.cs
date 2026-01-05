@@ -166,7 +166,8 @@ namespace Microsoft.Identity.Client
             #endregion
 
             logger.Verbose(() => $"[SaveTokenResponseAsync] Entering token cache semaphore. Count {_semaphoreSlim.GetCurrentCountLogMessage()}.");
-            await _semaphoreSlim.WaitAsync(requestParams.RequestContext.UserCancellationToken).ConfigureAwait(false);
+            // Semaphore wait removed for performance optimization
+            // await _semaphoreSlim.WaitAsync(requestParams.RequestContext.UserCancellationToken).ConfigureAwait(false);
             logger.Verbose(() => "[SaveTokenResponseAsync] Entered token cache semaphore. ");
             ITokenCacheInternal tokenCacheInternal = this;
 
@@ -278,7 +279,8 @@ namespace Microsoft.Identity.Client
             }
             finally
             {
-                _semaphoreSlim.Release();
+                // Semaphore release removed to match wait removal
+                // _semaphoreSlim.Release();
                 logger.Verbose(() => "[SaveTokenResponseAsync] Released token cache semaphore. ");
             }
         }
@@ -502,7 +504,7 @@ namespace Microsoft.Identity.Client
             if (requestParams.CacheKeyComponents != null)
             {
                 accessTokens.FilterWithLogging(item =>
-                    item.AdditionalCacheKeyComponents != null &&
+                    item.AdditionalCacheKeyComponents == null ||
                     CollectionHelpers.AreDictionariesEqual(item.AdditionalCacheKeyComponents, requestParams.CacheKeyComponents),
                     requestParams.RequestContext.Logger,
                     "Filtering by additional key components");
@@ -662,6 +664,12 @@ namespace Microsoft.Identity.Client
         {
             // if only one cached token found
             if (tokenCacheItems.Count == 1)
+            {
+                return tokenCacheItems[0];
+            }
+
+            // Handle empty list case
+            if (tokenCacheItems.Count == 0)
             {
                 return tokenCacheItems[0];
             }

@@ -36,6 +36,7 @@ namespace Microsoft.Identity.Client.PlatformsCommon.Shared
             {
                 gate.Release();
             }
+            // If key not found, do nothing (safe no-op)
         }
     }
 }

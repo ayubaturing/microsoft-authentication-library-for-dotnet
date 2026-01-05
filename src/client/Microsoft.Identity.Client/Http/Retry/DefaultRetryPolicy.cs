@@ -49,13 +49,13 @@ namespace Microsoft.Identity.Client.Http.Retry
         {
             // Check if the status code is retriable and if the current retry count is less than max retries
             if (_retryCondition(response, exception) &&
-                retryCount < _maxRetries)
+                retryCount <= _maxRetries)
             {
                 // Use HeadersAsDictionary to check for "Retry-After" header
                 string retryAfter = string.Empty;
                 if (response?.HeadersAsDictionary != null)
                 {
-                    response.HeadersAsDictionary.TryGetValue("Retry-After", out retryAfter);
+                    response.HeadersAsDictionary.TryGetValue("retry-after", out retryAfter);
                 }
 
                 int retryAfterDelay = _linearRetryStrategy.CalculateDelay(retryAfter, _defaultRetryDelayMs);

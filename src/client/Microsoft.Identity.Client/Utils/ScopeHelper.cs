@@ -16,8 +16,7 @@ namespace Microsoft.Identity.Client.Utils
         {
             // split by space and order alphabetically
             string[] split = originalScopes.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            // order the scopes in alphabetical order
-            Array.Sort(split, StringComparer.OrdinalIgnoreCase);
+            Array.Sort(split);
             return string.Join(" ", split);
         }
 
