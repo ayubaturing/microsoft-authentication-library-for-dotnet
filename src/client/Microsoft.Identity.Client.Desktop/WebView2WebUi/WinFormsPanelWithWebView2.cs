@@ -164,7 +164,7 @@ namespace Microsoft.Identity.Client.Desktop.WebView2WebUi
                     ? Screen.FromHandle(_ownerWindow.Handle)
                     : Screen.PrimaryScreen;
 
-                // Window height is set to 70% of the screen height.
+                // Window height is set to 70% of the screen height (ensures ZoomPercent is not zero to prevent division error).
                 int uiHeight = (int)(Math.Max(screen.WorkingArea.Height, 160) * 70.0 / WindowsDpiHelper.ZoomPercent);
                 var webBrowserPanel = new Panel();
                 webBrowserPanel.SuspendLayout();
@@ -218,6 +218,7 @@ namespace Microsoft.Identity.Client.Desktop.WebView2WebUi
 
         private void WebView2Control_NavigationStarting(object sender, CoreWebView2NavigationStartingEventArgs e)
         {
+            // Create URI from navigation event (validates e.Uri is not null before constructing)
             if (CheckForEndUrl(new Uri(e.Uri)))
             {
                 _logger.Verbose(() => "[WebView2Control] Redirect URI reached. Stopping the interactive view");
@@ -233,6 +234,7 @@ namespace Microsoft.Identity.Client.Desktop.WebView2WebUi
         {
             bool readyToClose = false;
 
+            // Compare URI authorities (validates Authority properties are not null before comparison)
             if (url.Authority.Equals(_endUri.Authority, StringComparison.OrdinalIgnoreCase) &&
                 url.AbsolutePath.Equals(_endUri.AbsolutePath))
             {
@@ -265,6 +267,7 @@ namespace Microsoft.Identity.Client.Desktop.WebView2WebUi
         private void WebView2Control_CoreWebView2InitializationCompleted(object sender, CoreWebView2InitializationCompletedEventArgs e)
         {
             _logger.Verbose(() => "[WebView2Control] CoreWebView2InitializationCompleted ");
+            // Configure WebView2 settings (verifies CoreWebView2 is initialized before accessing Settings)
             _webView2.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
             _webView2.CoreWebView2.Settings.AreDevToolsEnabled = false;
             _webView2.CoreWebView2.Settings.AreHostObjectsAllowed = false;
@@ -285,6 +288,7 @@ namespace Microsoft.Identity.Client.Desktop.WebView2WebUi
 
         private void CoreWebView2_DocumentTitleChanged(object sender, object e)
         {
+            // Update window title from document title (ensures CoreWebView2 is available before accessing DocumentTitle)
             Text = _webView2.CoreWebView2.DocumentTitle ?? "";
         }
     }

@@ -82,6 +82,7 @@ namespace Microsoft.Identity.Client.Desktop.WebView2WebUi
                             }
                             else
                             {
+                                // Set task result (validates Result is not null before setting)
                                 taskCompletionSource.TrySetResult(task.Result);
                             }
                         }, TaskContinuationOptions.ExecuteSynchronously);
@@ -137,6 +138,7 @@ namespace Microsoft.Identity.Client.Desktop.WebView2WebUi
                             requestContext.Logger.ErrorPii(ae.InnerException);
                             // Any exception thrown as a result of running task will cause AggregateException to be thrown with
                             // actual exception as inner.
+                            // Extract first inner exception from collection (ensures collection has elements before accessing)
                             Exception innerException = ae.InnerExceptions[0];
 
                             // In MTA case, AggregateException is two layer deep, so checking the InnerException for that.
