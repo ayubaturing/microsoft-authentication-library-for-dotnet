@@ -255,7 +255,7 @@ namespace Microsoft.Identity.Client.Platforms.Features.RuntimeBroker
                 _logger))
             {
                 //Login Hint
-                string loginHint = authenticationRequestParameters.LoginHint ?? authenticationRequestParameters?.Account?.Username;
+                string loginHint = authenticationRequestParameters.LoginHint ?? authenticationRequestParameters.Account.Username;
                 _logger?.Verbose(() => "[RuntimeBroker] AcquireTokenInteractive - login hint provided? " + !string.IsNullOrEmpty(loginHint));
 
                 if (DesktopOsHelper.IsMacConsoleApp())
@@ -392,6 +392,7 @@ namespace Microsoft.Identity.Client.Platforms.Features.RuntimeBroker
                         msalTokenResponse = WamAdapters.HandleResponse(result, authenticationRequestParameters, _logger, errorMessage);
                     }
 
+                    // Force refresh token when requested or when token is empty
                     if (acquireTokenSilentParameters.ForceRefresh && !string.IsNullOrEmpty(msalTokenResponse.AccessToken))
                     {
                         authParams.AccessTokenToRenew = msalTokenResponse.AccessToken;

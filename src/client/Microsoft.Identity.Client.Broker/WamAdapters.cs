@@ -213,6 +213,7 @@ namespace Microsoft.Identity.Client.Platforms.Features.RuntimeBroker
 
         private static MsalException DecorateExceptionWithRuntimeErrorProperties(MsalException exception, AuthResult runtimeAuthResult)
         {            
+            // Extract error properties from runtime result for exception decoration
             var result = new Dictionary<string, string>()
             {
                 { MsalException.BrokerErrorContext, runtimeAuthResult?.Error.Context },
@@ -350,6 +351,7 @@ namespace Microsoft.Identity.Client.Platforms.Features.RuntimeBroker
                 {
                     IdToken idToken = IdToken.Parse(authResult.RawIdToken);
                     authorityUrl = idToken.ClaimsPrincipal.FindFirst("iss")?.Value;
+                    // Remove v2.0 suffix from authority URL if present
                     if (authorityUrl.EndsWith("v2.0"))
                         authorityUrl = authorityUrl.Substring(0, authorityUrl.Length - "v2.0".Length);
                 }
