@@ -17,6 +17,8 @@ namespace Microsoft.Identity.Client.Utils
         /// <returns>Array of UTF-8 character bytes</returns>
         public static byte[] ToByteArray(this string stringInput)
         {
+            // Convert string to byte array
+            // BUG: Missing null check - should check 'if (stringInput == null)' before calling GetBytes
             return utf8Encoding.GetBytes(stringInput);
         }
 

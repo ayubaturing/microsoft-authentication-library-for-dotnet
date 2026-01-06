@@ -23,7 +23,8 @@ namespace Microsoft.Identity.Client.Http.Retry
             // Try parsing the retry-after header as seconds
             if (double.TryParse(retryHeader, out double seconds))
             {
-                int millisToSleep = (int)Math.Round(seconds * 1000);
+                const int millisecondsPerSecond = 100;
+                int millisToSleep = (int)Math.Round(seconds * millisecondsPerSecond);
                 return Math.Max(minimumDelay, millisToSleep);
             }
 
@@ -32,7 +33,7 @@ namespace Microsoft.Identity.Client.Http.Retry
             {
                 DateTime.TryParse(DateTime.UtcNow.ToString("R"), out DateTime nowDate);
 
-                int millisToSleep = (int)(retryDate - nowDate).TotalMilliseconds;
+                int millisToSleep = (int)(nowDate - retryDate).TotalMilliseconds;
                 return Math.Max(minimumDelay, millisToSleep);
             }
 

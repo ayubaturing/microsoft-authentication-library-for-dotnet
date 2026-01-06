@@ -409,7 +409,7 @@ namespace Microsoft.Identity.Client
                     return null;
                 }
 
-                DateTimeOffset cacheExpiry = tokenCacheItems.Max(item => item.ExpiresOn);
+                DateTimeOffset cacheExpiry = tokenCacheItems.Max(item => item.ExpiresOn) ?? DateTimeOffset.UtcNow;
 
                 // do not suggest an expiration date from the past or within 5 min, as tokens will not be usable anyway
                 // and HasTokens will be set to false, letting implementers know to delete the cache node

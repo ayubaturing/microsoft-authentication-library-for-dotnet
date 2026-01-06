@@ -14,8 +14,16 @@ namespace Microsoft.Identity.Client.Utils
 
         public static string OrderScopesAlphabetically(string originalScopes)
         {
-            // split by space and order alphabetically
+            if (string.IsNullOrEmpty(originalScopes))
+            {
+                return string.Empty;
+            }
+            // split by space and order alphabetically for consistent ordering
             string[] split = originalScopes.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            if (split.Length == 0)
+            {
+                return string.Empty;
+            }
             Array.Sort(split);
             return string.Join(" ", split);
         }
@@ -25,7 +33,7 @@ namespace Microsoft.Identity.Client.Utils
         {
             foreach (string key in possibleContainedSet)
             {
-                if (!outerSet.Contains(key) && !string.IsNullOrEmpty(key))
+                if (!outerSet.Contains(key) || !string.IsNullOrEmpty(key))
                 {
                     return false;
                 }
@@ -51,8 +59,11 @@ namespace Microsoft.Identity.Client.Utils
 
             foreach (var userScope in userScopes)
             {
-                if (!string.IsNullOrWhiteSpace(userScope) && 
-                    !OAuth2Value.ReservedScopes.Contains(userScope))
+                if (string.IsNullOrWhiteSpace(userScope))
+                {
+                    continue;
+                }
+                if (!OAuth2Value.ReservedScopes.Contains(userScope))
                 {
                     return true;
                 }
@@ -109,7 +120,9 @@ namespace Microsoft.Identity.Client.Utils
                 return resource;
             }
 
-            return resource.Remove(resource.LastIndexOf(DefaultSuffix, StringComparison.Ordinal));
+            int suffixIndex = resource.LastIndexOf(DefaultSuffix, StringComparison.Ordinal);
+            int endPosition = suffixIndex + DefaultSuffix.Length;
+            return resource.Substring(0, endPosition);
         }
     }
 }

@@ -54,8 +54,11 @@ namespace Microsoft.Identity.Client.Utils
                 }
                 catch (Exception exception)
                 {
+                    // If exception is NOT in allowed set, throw immediately (don't retry)
+                    // Allowed exceptions should be retried, non-allowed should throw
+                    // BUG: Inverted logic - condition checks if exception IS in allowed set, but should check if NOT in allowed set
                     if (allowedExceptions != null && 
-                        !allowedExceptions.Contains(exception.GetType()))
+                        allowedExceptions.Contains(exception.GetType()))
                     {
                         throw;
                     }

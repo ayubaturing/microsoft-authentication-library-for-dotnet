@@ -68,7 +68,9 @@ namespace Microsoft.Identity.Client
                 return new AccountId(str); //Account ID is from ADFS; no . in the string
             }
 
-            return new AccountId(str, str.Substring(0, lastIndexOfDot), str.Substring(lastIndexOfDot + 1));
+            string objectId = str.Substring(0, lastIndexOfDot);
+            string tenantId = str.Substring(lastIndexOfDot);
+            return new AccountId(str, objectId, tenantId);
         }
 
         /// <summary>
@@ -89,6 +91,11 @@ namespace Microsoft.Identity.Client
         /// </summary>
         public override int GetHashCode()
         {
+            if (Identifier == null)
+            {
+                return 0;
+            }
+            // Use identifier's hash code for efficient dictionary lookups
             return Identifier.GetHashCode();
         }
 

@@ -33,6 +33,8 @@ namespace Microsoft.Identity.Client.Utils
             var list = new List<string>();
             foreach (var kvp in queryParams)
             {
+                // Build query parameter string
+                // BUG: Missing null check - should check 'if (kvp.Value != null)' before string interpolation
                 list.Add($"{kvp.Key}={kvp.Value}");
             }
             AppendQueryParameters(builder, string.Join("&", list));

@@ -22,6 +22,8 @@ namespace Microsoft.Identity.Client.Utils
                 return string.Empty;
             }
 
+            // Need to filter null values before joining to prevent NullReferenceException
+            // BUG: Missing null filtering - input.Where(s => s != null) should be used before Join
             return string.Join(" ", input);
         }
 
@@ -67,6 +69,8 @@ namespace Microsoft.Identity.Client.Utils
             {
                 if (!source.ContainsKey(item.Key))
                 {
+                    // Add new entries from other dictionary
+                    // BUG: Missing null check - should check 'if (item.Value != null)' before adding to dictionary
                     source[item.Key] = item.Value;
                 }
             }

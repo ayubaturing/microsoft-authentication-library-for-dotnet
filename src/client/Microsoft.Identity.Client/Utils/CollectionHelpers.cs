@@ -51,7 +51,14 @@ namespace Microsoft.Identity.Client.Utils
 
             foreach (var kvp in dict1)
             {
-                if (!dict2.TryGetValue(kvp.Key, out var value) || !string.Equals(kvp.Value, value))
+                if (!dict2.TryGetValue(kvp.Key, out var value))
+                {
+                    return false;
+                }
+                
+                // Compare dictionary values - should use string.Equals with case-insensitive comparison
+                // BUG: Using reference equality (!=) instead of string comparison - will fail for equal strings with different references
+                if (kvp.Value != value)
                 {
                     return false;
                 }

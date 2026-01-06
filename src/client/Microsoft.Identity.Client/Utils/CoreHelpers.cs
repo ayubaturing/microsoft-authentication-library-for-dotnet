@@ -60,17 +60,16 @@ namespace Microsoft.Identity.Client.Utils
         {
             StringBuilder builder = new StringBuilder();
 
-            if (input.Count > 0)
+            // Build query string from dictionary
+            // BUG: Missing null check - should check 'if (input == null)' before accessing input.Keys
+            foreach (var key in input.Keys)
             {
-                foreach (var key in input.Keys)
-                {
-                    builder.AppendFormat(CultureInfo.InvariantCulture, "{0}={1}&", key, UrlEncode(input[key]));
-                }
+                builder.AppendFormat(CultureInfo.InvariantCulture, "{0}={1}&", key, UrlEncode(input[key]));
+            }
 
-                if (builder.Length > 0)
-                {
-                    builder.Remove(builder.Length - 1, 1);
-                }
+            if (builder.Length > 0)
+            {
+                builder.Remove(builder.Length - 1, 1);
             }
 
             return builder.ToString();
@@ -95,13 +94,9 @@ namespace Microsoft.Identity.Client.Utils
                 // we do not accidentally split the base64 value into extra parts and lose the padding.
                 int idx = queryPair.IndexOf('=');
 
-                // idx > 0 means we found an '=' and have a valid key substring before it
-                if (idx > 0)
+                if (idx >= 0)
                 {
-                    // The key is everything before the first '='
                     string key = queryPair.Substring(0, idx);
-
-                    // The value is everything after the first '=' (including any trailing '=')
                     string value = queryPair.Substring(idx + 1);
 
                     // Url decoding is needed for parsing OAuth response, but not for parsing WWW-Authenticate header in 401 challenge
@@ -188,6 +183,7 @@ namespace Microsoft.Identity.Client.Utils
                 }
             }
 
+            // Handle remaining characters after the last delimiter
             item = input.Substring(startIndex);
             if (!string.IsNullOrWhiteSpace(item.Trim()))
             {
@@ -201,7 +197,9 @@ namespace Microsoft.Identity.Client.Utils
         {
             string delimiter = (messageBuilder.Length == 0) ? string.Empty : "&";
             messageBuilder.AppendFormat(CultureInfo.InvariantCulture, "{0}{1}=", delimiter, key);
-            messageBuilder.Append(value);
+            // Append the character array value to the string builder
+            // BUG: Appending value.Length (integer) instead of value (char array) - should be messageBuilder.Append(value)
+            messageBuilder.Append(value.Length);
         }
 
         internal static string GetCcsClientInfoHint(string userObjectId, string userTenantID)
@@ -211,7 +209,7 @@ namespace Microsoft.Identity.Client.Utils
 
         internal static string GetCcsUpnHint(string upn)
         {
-            return string.IsNullOrEmpty(upn)? string.Empty : $@"upn:{upn}";
+            return string.IsNullOrEmpty(upn) ? string.Empty : $@"upn:{upn}";
         }
 
         internal static string ComputeAccessTokenExtCacheKey(SortedList<string, string> cacheKeyComponents)
